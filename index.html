@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bình chọn Robot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff; --surface:#f7f6f6; --line:#e0e0df;
+  --text:#201f20; --text-2:#494949; --muted:#606060;
+  --accent:#2e5bff; --accent-ink:#fcfcfd; --accent-press:#1f45d6; --accent-soft:#eef2ff;
+  --ink:#141314; --danger:#c62828; --ok:#1b7a3a;
+  --r:8px; --pill:9999px;
+  --font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --wrap:1200px; --pad:24px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;font:400 16px/1.55 var(--font);color:var(--text);background:var(--bg)}
+::selection{background:var(--accent);color:var(--accent-ink)}
+img{display:block;max-width:100%}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
+h1,h2,h3{font-weight:500;letter-spacing:-.01em;margin:0}
+p{margin:0}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:var(--pill);border:1px solid transparent;font-weight:500;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,opacity .15s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent-press)}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn-ghost:hover{border-color:var(--text-2)}
+.btn-sm{min-height:36px;padding:0 16px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-danger{color:var(--danger);border-color:#f0c9c9}
+.icon-btn{width:40px;height:40px;border-radius:var(--pill);border:1px solid var(--line);background:var(--bg);display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.icon-btn:hover{border-color:var(--text-2)}
+
+/* Header */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.brand-mark{width:28px;height:28px;border-radius:7px;background:var(--accent);display:grid;place-items:center}
+.top-note{font-size:14px;color:var(--muted)}
+
+/* Guest intro */
+.intro{padding:56px 0 32px;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.intro h1{font-size:48px;line-height:1.08;max-width:15ch;text-wrap:balance}
+.intro-side{max-width:380px;color:var(--text-2)}
+.intro-side strong{color:var(--text);font-weight:500}
+.hint{display:flex;gap:12px;align-items:flex-start;margin-top:12px;font-size:15px}
+.hint svg{flex:none;margin-top:3px}
+.banner{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r);background:var(--accent-soft);color:var(--text);margin-bottom:24px}
+.banner b{font-weight:600}
+
+/* Carousel */
+.track{display:flex;gap:20px;overflow-x:auto;overscroll-behavior-x:contain;padding:4px max(var(--pad),calc((100vw - var(--wrap))/2 + var(--pad))) 32px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;cursor:grab;user-select:none}
+.track.dragging{cursor:grabbing}
+.track.dragging .card{pointer-events:none}
+.track::-webkit-scrollbar{height:6px}
+.track::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+.card{flex:0 0 340px;text-align:left;background:var(--surface);border:2px solid transparent;border-radius:12px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:14px;transition:border-color .2s,transform .2s;position:relative}
+.card:hover{border-color:var(--line)}
+.card.is-current{border-color:var(--accent)}
+.frame{aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;background:#ecebeb;border:1px solid var(--line);display:grid;place-items:center}
+.frame img{width:100%;height:100%;object-fit:cover}
+.frame .ph{font-size:40px;font-weight:600;color:#b9b8b8}
+.card-meta{padding:0 4px 4px;display:flex;flex-direction:column;gap:4px;flex:1}
+.code{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.04em}
+.card h3{font-size:20px;line-height:1.25}
+.card p{font-size:15px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-cta{margin-top:auto;padding-top:10px;font-size:14px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:6px}
+.empty{padding:48px var(--pad);text-align:center;color:var(--muted)}
+
+/* Hold ring over current card */
+.hold{position:absolute;inset:12px 12px auto 12px;aspect-ratio:4/3;display:grid;place-items:center;background:rgba(20,19,20,.45);border-radius:var(--r);color:#fff}
+.hold svg{width:112px;height:112px;transform:rotate(-90deg)}
+.hold span{position:absolute;font-size:28px;font-weight:600}
+
+/* Gesture dock (phones) */
+.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:var(--ink);color:#fcfcfd;border-radius:16px;padding:10px;display:flex;align-items:center;gap:12px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.dock canvas{height:96px;border-radius:10px;background:#2a292a;flex:none}
+.dock-text{flex:1;min-width:0}
+.dock-title{font-weight:500;font-size:15px;line-height:1.3}
+.dock-sub{font-size:13px;color:#c9c8c9;margin-top:2px;line-height:1.4}
+.dock .btn{min-height:40px;padding:0 16px;font-size:14px}
+.dock .btn-ghost{color:#fcfcfd;border-color:#4a494a}
+.has-dock{padding-bottom:140px}
+
+/* Dialog */
+dialog{border:0;padding:0;border-radius:16px;width:min(1040px,calc(100vw - 32px));max-height:calc(100dvh - 32px);color:var(--text);background:var(--bg)}
+dialog::backdrop{background:rgba(20,19,20,.55)}
+.dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.dlg-head h2{font-size:24px;line-height:1.2}
+.dlg-body{padding:24px}
+.player{aspect-ratio:16/9;width:100%;border-radius:var(--r);overflow:hidden;background:var(--ink)}
+.player iframe,.player video{width:100%;height:100%;border:0;display:block}
+.no-video{display:grid;place-items:center;height:100%;color:#c9c8c9;font-size:14px}
+.view-desc{color:var(--text-2);margin-top:20px;white-space:pre-line;max-width:70ch}
+.dlg-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.vote-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.vote-media{display:flex;flex-direction:column;gap:12px}
+.vote-media .frame{aspect-ratio:16/10}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.field label,.field .lbl{font-size:14px;font-weight:500}
+.opt{color:var(--muted);font-weight:400}
+.input,textarea.input{width:100%;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:var(--bg);font-size:16px;caret-color:var(--accent)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea.input{resize:vertical;min-height:84px}
+.stars{display:flex;gap:6px}
+.star{width:44px;height:44px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:#c4c3c3}
+.star.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.note{font-size:13px;color:var(--muted)}
+.err{color:var(--danger);font-size:14px;margin-top:12px}
+.done{text-align:center;padding:40px 16px}
+.done-icon{width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;margin:0 auto 20px}
+.done h2{font-size:28px}
+.done p{color:var(--text-2);margin-top:8px}
+
+/* Admin */
+.tabs{display:flex;gap:4px;padding:4px;background:var(--surface);border-radius:var(--pill)}
+.tab{border:0;background:transparent;padding:8px 16px;border-radius:var(--pill);cursor:pointer;font-size:14px;font-weight:500;color:var(--text-2)}
+.tab[aria-selected=true]{background:var(--bg);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.admin-main{padding:40px 0 80px}
+.login{max-width:380px;margin:12vh auto;padding:0 var(--pad)}
+.login h1{font-size:32px;margin-bottom:8px}
+.login p{color:var(--text-2);margin-bottom:24px}
+.stat-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:32px}
+.stat-num{font-size:64px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+.stat-lbl{color:var(--text-2);margin-top:6px}
+.stat-meta{display:flex;align-items:center;gap:16px;font-size:14px;color:var(--muted)}
+.live{display:inline-flex;align-items:center;gap:6px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+a{color:var(--accent);text-underline-offset:3px}
+.rank{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.rank-row{display:grid;grid-template-columns:40px 72px minmax(0,1.2fr) minmax(0,2fr) 64px 56px;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rank-row .n{color:var(--muted)}
+.rank-row .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:10px;border-radius:6px;background:var(--surface);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .4s}
+.rank-row .c{text-align:right;font-weight:600}
+.rank-row .pc{text-align:right;color:var(--muted)}
+.sec-title{font-size:20px;margin:48px 0 16px;display:flex;align-items:baseline;gap:10px}
+.sec-title small{font-size:14px;color:var(--muted);font-weight:400}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);background:var(--surface);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.t{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+td.pj{min-width:180px}
+td.txt{min-width:200px;max-width:340px;white-space:pre-line}
+.proj-grid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:40px;align-items:start}
+.panel{background:var(--surface);border-radius:12px;padding:24px}
+.panel h2{font-size:20px;margin-bottom:20px}
+.file-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.file-row input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.file-name{font-size:14px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.thumb-prev{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r);border:1px solid var(--line);margin-top:10px}
+.or{font-size:13px;color:var(--muted);margin:8px 0}
+.plist{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.prow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow img,.prow .ph-s{width:72px;height:54px;object-fit:cover;border-radius:6px;background:#ecebeb;border:1px solid var(--line)}
+.prow .nm{font-weight:500}
+.prow .sub{font-size:13px;color:var(--muted)}
+.prow .acts{display:flex;gap:8px}
+.qr-box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:48px;align-items:center}
+.qr{width:320px;height:320px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.qr svg{width:100%;height:100%;display:block}
+.qr-box h2{font-size:32px;line-height:1.15;margin-bottom:12px}
+.qr-url{font-size:15px;color:var(--text-2);word-break:break-all;margin-bottom:24px}
+
+@media (max-width:900px){
+  .proj-grid,.qr-box{grid-template-columns:1fr}
+  .rank-row{grid-template-columns:28px 56px minmax(0,1fr) 44px;row-gap:8px}
+  .rank-row .bar{grid-column:2/-1;grid-row:2}
+  .rank-row .pc{display:none}
+  .vote-grid{grid-template-columns:1fr;gap:24px}
+}
+@media (max-width:640px){
+  :root{--pad:16px}
+  .intro{padding:32px 0 20px}
+  .intro h1{font-size:34px}
+  .card{flex-basis:calc(100vw - 48px)}
+  .track{scroll-snap-type:x mandatory;gap:12px;cursor:auto}
+  .card{scroll-snap-align:center}
+  dialog{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0}
+  .dlg-head{padding:16px}
+  .dlg-head h2{font-size:20px}
+  .dlg-body{padding:16px 16px 32px}
+  .dlg-actions .btn{flex:1}
+  .admin-top .wrap{flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+  .admin-top .tabs{order:3;width:100%}
+  .admin-top .tab{flex:1}
+  .card .frame{aspect-ratio:16/10}
+  .vote-media{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .vote-media .frame,.vote-media .player{aspect-ratio:4/3}
+  .stat-meta{flex-wrap:wrap}
+  .stat-num{font-size:48px}
+  .qr{width:100%;height:auto;aspect-ratio:1}
+  .top-note{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  body *{visibility:hidden}
+  #qr-print,#qr-print *{visibility:visible}
+  #qr-print{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+  #qr-print .qr{width:12cm;height:12cm;border:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-robot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/></g></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3"/><path d="M12.5 7.5V3.5M15.5 8V4.5M18 9.5V6.5M12 12c2 1 6 0 6-2.5v5a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.6-3"/></g></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/></g></symbol>
+</svg>
+
+<script type="module">
+/* ============ CẤU HÌNH — dán link Web App của Apps Script vào đây ============ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbw8xIsjlmnRwE1npafR9V6JEkpOiuMYeBiUHz4a_F5PrQE1C9fUvKAgxL6eMY8k5geG/exec';
+/* ========================================================================== */
+
+const HOLD_MS = 3000;
+const MP_VER = '0.10.14';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = (id, size = 20) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const app = $('#app');
+
+const store = (() => {
+  const mem = {};
+  return {
+    get: k => { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch { mem[k] = v; } },
+  };
+})();
+const sstore = {
+  get: k => { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} },
+};
+
+async function apiGet(params) {
+  const res = await fetch(API_URL + '?' + new URLSearchParams(params));
+  const data = await res.json();
+  if (!data.ok) throw Object.assign(new Error(data.error || 'Lỗi máy chủ'), { data });
+  return data;
+}
+async function apiPost(body) {
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!data.ok) throw Object.assign(new Error(data.error || 'Lỗi máy chủ'), { data });
+  return data;
+}
+
+function embed(url) {
+  if (!url) return `<div class="no-video">Dự án chưa có video</div>`;
+  let m;
+  if ((m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/)))
+    return `<iframe src="https://www.youtube.com/embed/${m[1]}?rel=0&playsinline=1" title="Video dự án" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  if ((m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]{20,})/)))
+    return `<iframe src="https://drive.google.com/file/d/${m[1]}/preview" title="Video dự án" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(url))
+    return `<video src="${esc(url)}" controls playsinline preload="metadata"></video>`;
+  return `<iframe src="${esc(url)}" title="Video dự án" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+}
+const imgOrPh = (p, cls = '') => p.image
+  ? `<img src="${esc(p.image)}" alt="Ảnh dự án ${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" class="${cls}">`
+  : `<span class="ph">${esc(p.code)}</span>`;
+
+if (!/^https:\/\/script\.google\.com\//.test(API_URL)) {
+  app.innerHTML = `<div class="login"><h1>Chưa cấu hình</h1><p>Mở file index.html, dán link Web App của Apps Script vào dòng <b>API_URL</b> rồi tải lại trang.</p></div>`;
+} else if (location.hash === '#admin') {
+  initAdmin();
+} else {
+  initGuest();
+}
+
+/* ============================== KHÁCH ============================== */
+function initGuest() {
+  const isPhone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 768;
+  let deviceId = store.get('rv_device');
+  if (!deviceId) {
+    deviceId = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    store.set('rv_device', deviceId);
+  }
+  const S = { projects: [], voted: JSON.parse(store.get('rv_voted') || 'null'), current: 0 };
+
+  app.innerHTML = `
+    <header class="top"><div class="wrap">
+      <div class="brand"><span class="brand-mark" style="color:#fff">${icon('robot', 18)}</span>Gian hàng Robot</div>
+      <span class="top-note">Mỗi thiết bị bình chọn 1 lần</span>
+    </div></header>
+    <main>
+      <div class="wrap">
+        <section class="intro">
+          <h1>Bạn thích robot nào nhất?</h1>
+          <div class="intro-side">
+            <p><strong id="count">Đang tải dự án…</strong> Xem video từng dự án rồi chọn đúng một dự án bạn thích nhất.</p>
+            <p class="hint">${isPhone
+              ? `${icon('hand', 18)}<span>Vuốt bàn tay sang trái/phải trước camera để đổi dự án. Giơ ký hiệu <b>OK</b> và giữ 3 giây để chọn.</span>`
+              : `${icon('mouse', 18)}<span>Lăn chuột hoặc kéo ngang để xem. Bấm vào dự án để xem video và bình chọn.</span>`}</p>
+          </div>
+        </section>
+        <div id="banner"></div>
+      </div>
+      <div class="track" id="track" tabindex="0" aria-label="Danh sách dự án"></div>
+    </main>
+    ${isPhone ? `<div class="dock" id="dock">
+      <canvas id="cam-canvas" width="72" height="96" hidden></canvas>
+      <div class="dock-text"><div class="dock-title" id="dock-title">Bình chọn bằng cử chỉ tay</div><div class="dock-sub" id="dock-sub">Cần mở camera trước. Hình ảnh chỉ xử lý trên máy bạn.</div></div>
+      <button class="btn btn-primary" id="cam-btn">Bật camera</button>
+    </div>` : ''}
+    <dialog id="dlg" aria-labelledby="dlg-title"></dialog>`;
+  if (isPhone) document.body.classList.add('has-dock');
+
+  const track = $('#track'), dlg = $('#dlg');
+
+  function renderBanner() {
+    $('#banner').innerHTML = S.voted
+      ? `<div class="banner">${icon('check', 20)}<span>Bạn đã bình chọn cho <b>${esc(S.voted.code)} · ${esc(S.voted.name)}</b>. Cảm ơn bạn!</span></div>` : '';
+    if (S.voted && isPhone) { cam.stop(); $('#dock')?.setAttribute('hidden', ''); document.body.classList.remove('has-dock'); }
+  }
+
+  function renderCards() {
+    $('#count').textContent = S.projects.length ? `${S.projects.length} dự án đang tranh tài.` : 'Chưa có dự án nào.';
+    if (!S.projects.length) { track.innerHTML = `<div class="empty">Ban tổ chức chưa đăng dự án. Vui lòng quay lại sau.</div>`; return; }
+    track.innerHTML = S.projects.map((p, i) => `
+      <button class="card${isPhone && i === S.current ? ' is-current' : ''}" data-i="${i}">
+        <div class="frame">${imgOrPh(p)}</div>
+        <div class="card-meta">
+          <span class="code">${esc(p.code)}</span>
+          <h3>${esc(p.name)}</h3>
+          ${p.desc ? `<p>${esc(p.desc)}</p>` : ''}
+          <span class="card-cta">${icon('play', 16)}Xem video${S.voted ? '' : ' & bình chọn'}</span>
+        </div>
+      </button>`).join('');
+  }
+
+  // Lăn chuột → cuộn ngang; kéo chuột để trượt
+  track.addEventListener('wheel', e => {
+    if (dlg.open || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const max = track.scrollWidth - track.clientWidth;
+    if ((e.deltaY < 0 && track.scrollLeft <= 0) || (e.deltaY > 0 && track.scrollLeft >= max - 1)) return;
+    e.preventDefault();
+    track.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+  }, { passive: false });
+  let drag = null;
+  track.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) drag = { x: e.clientX, left: track.scrollLeft, moved: false }; });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; track.classList.add('dragging'); }
+    if (drag.moved) track.scrollLeft = drag.left - dx;
+  });
+  addEventListener('pointerup', () => { if (drag?.moved) setTimeout(() => track.classList.remove('dragging'), 0); drag = null; });
+
+  track.addEventListener('click', e => {
+    const card = e.target.closest('.card');
+    if (card) openProject(+card.dataset.i, 'view');
+  });
+
+  // Dự án ở giữa màn hình (điện thoại)
+  function setCurrent(i) {
+    S.current = Math.max(0, Math.min(S.projects.length - 1, i));
+    track.querySelectorAll('.card').forEach((c, k) => c.classList.toggle('is-current', k === S.current));
+  }
+  function goTo(i) {
+    setCurrent(i);
+    track.children[S.current]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+  if (isPhone) {
+    let t;
+    track.addEventListener('scroll', () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const mid = track.scrollLeft + track.clientWidth / 2;
+        let best = 0, bd = Infinity;
+        [...track.children].forEach((c, k) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = k; } });
+        if (best !== S.current) { setCurrent(best); cam.resetHold(); }
+      }, 80);
+    }, { passive: true });
+  }
+
+  /* ----- Hộp thoại xem / bình chọn ----- */
+  let fromGesture = false;
+  function openProject(i, mode) {
+    const p = S.projects[i];
+    if (!p) return;
+    cam.pause();
+    const head = `<div class="dlg-head"><div><span class="code">${esc(p.code)}</span><h2 id="dlg-title">${esc(p.name)}</h2></div>
+      <button class="icon-btn" data-close aria-label="Đóng">${icon('x', 18)}</button></div>`;
+    if (mode === 'view') {
+      dlg.innerHTML = `${head}<div class="dlg-body">
+        <div class="player">${embed(p.video)}</div>
+        ${p.desc ? `<p class="view-desc">${esc(p.desc)}</p>` : ''}
+        <div class="dlg-actions">
+          ${S.voted ? `<p class="note">Thiết bị này đã bình chọn cho ${esc(S.voted.code)} · ${esc(S.voted.name)}.</p>`
+                    : `<button class="btn btn-primary" data-vote>Bình chọn dự án này</button>`}
+        </div></div>`;
+    } else {
+      dlg.innerHTML = `${head}<div class="dlg-body"><div class="vote-grid">
+        <div class="vote-media">
+          <div class="frame">${imgOrPh(p)}</div>
+          <div class="player">${embed(p.video)}</div>
+        </div>
+        <form id="vote-form" novalidate>
+          <div class="field"><label for="f-name">Tên của bạn <span class="opt">(không bắt buộc)</span></label>
+            <input class="input" id="f-name" maxlength="60" autocomplete="name"></div>
+          <div class="field"><span class="lbl" id="lbl-rate">Đánh giá <span class="opt">(không bắt buộc)</span></span>
+            <div class="stars" role="radiogroup" aria-labelledby="lbl-rate">
+              ${[1,2,3,4,5].map(n => `<button type="button" class="star" role="radio" aria-checked="false" aria-label="${n} sao" data-n="${n}">${icon('star', 22)}</button>`).join('')}
+            </div></div>
+          <div class="field"><label for="f-feel">Cảm nghĩ <span class="opt">(không bắt buộc)</span></label>
+            <textarea class="input" id="f-feel" maxlength="1000" rows="3"></textarea></div>
+          <div class="field"><label for="f-sug">Đề xuất cho nhóm <span class="opt">(không bắt buộc)</span></label>
+            <textarea class="input" id="f-sug" maxlength="1000" rows="3"></textarea></div>
+          <div class="dlg-actions">
+            <button class="btn btn-primary" type="submit" id="f-submit">Gửi phiếu cho ${esc(p.code)}</button>
+            <button class="btn btn-ghost" type="button" data-back>${fromGesture ? 'Chọn lại' : 'Quay lại'}</button>
+          </div>
+          <p class="note" style="margin-top:12px">Mỗi thiết bị chỉ được bình chọn một lần và không sửa được sau khi gửi.</p>
+          <p class="err" id="f-err" role="alert" hidden></p>
+        </form></div></div>`;
+      let rating = 0;
+      dlg.querySelectorAll('.star').forEach(b => b.addEventListener('click', () => {
+        const n = +b.dataset.n; rating = rating === n ? 0 : n;
+        dlg.querySelectorAll('.star').forEach(s => { const on = +s.dataset.n <= rating; s.classList.toggle('on', on); s.setAttribute('aria-checked', String(+s.dataset.n === rating)); });
+      }));
+      $('#vote-form', dlg).addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = $('#f-submit', dlg), err = $('#f-err', dlg);
+        btn.disabled = true; btn.textContent = 'Đang gửi…'; err.hidden = true;
+        try {
+          const r = await apiPost({ action: 'vote', deviceId, projectId: p.id, name: $('#f-name', dlg).value, rating, feeling: $('#f-feel', dlg).value, suggestion: $('#f-sug', dlg).value });
+          markVoted(r.voted); showDone();
+        } catch (ex) {
+          if (ex.data?.alreadyVoted) { markVoted(ex.data.voted); showDone(true); return; }
+          err.textContent = ex.message === 'Failed to fetch' ? 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.' : ex.message;
+          err.hidden = false; btn.disabled = false; btn.textContent = `Gửi phiếu cho ${p.code}`;
+        }
+      });
+    }
+    dlg.querySelector('[data-close]').onclick = () => dlg.close();
+    dlg.querySelector('[data-vote]')?.addEventListener('click', () => openProject(i, 'vote'));
+    dlg.querySelector('[data-back]')?.addEventListener('click', () => fromGesture ? dlg.close() : openProject(i, 'view'));
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+  function showDone(already) {
+    dlg.innerHTML = `<div class="done"><div class="done-icon">${icon('check', 32)}</div>
+      <h2>${already ? 'Thiết bị này đã bình chọn' : 'Đã ghi nhận phiếu của bạn'}</h2>
+      <p>Bạn đã bình chọn cho <b>${esc(S.voted.code)} · ${esc(S.voted.name)}</b>.</p>
+      <div class="dlg-actions" style="justify-content:center"><button class="btn btn-primary" data-close>Xong</button></div></div>`;
+    dlg.querySelector('[data-close]').onclick = () => dlg.close();
+  }
+  function markVoted(v) {
+    S.voted = v; store.set('rv_voted', JSON.stringify(v));
+    renderBanner(); renderCards();
+  }
+  dlg.addEventListener('close', () => {
+    dlg.innerHTML = '';
+    if (fromGesture) { fromGesture = false; if (!S.voted) cam.start(); }
+    else cam.resume();
+  });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+  /* ----- Nhận diện cử chỉ tay (MediaPipe, chạy trên máy) ----- */
+  const cam = createGesture({
+    isPhone,
+    canStart: () => !S.voted && S.projects.length > 0,
+    onSwipe: dir => goTo(S.current + dir),
+    onHold: progress => renderHold(progress),
+    onConfirm: () => { renderHold(0); fromGesture = true; cam.stop(); openProject(S.current, 'vote'); },
+  });
+  function renderHold(pr) {
+    track.querySelectorAll('.hold').forEach(h => h.remove());
+    if (pr <= 0) return;
+    const card = track.children[S.current];
+    if (!card) return;
+    const C = 2 * Math.PI * 50, left = Math.max(0, (HOLD_MS * (1 - pr)) / 1000);
+    card.insertAdjacentHTML('beforeend', `<div class="hold" aria-hidden="true"><svg viewBox="0 0 112 112">
+      <circle cx="56" cy="56" r="50" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8"/>
+      <circle cx="56" cy="56" r="50" fill="none" stroke="#2e5bff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pr)}"/></svg>
+      <span>${left.toFixed(1)}</span></div>`);
+  }
+
+  /* ----- Tải dữ liệu ----- */
+  (async () => {
+    try {
+      const [pr, st] = await Promise.all([apiGet({ action: 'projects' }), apiGet({ action: 'status', device: deviceId })]);
+      S.projects = pr.projects;
+      if (st.voted) { S.voted = st.voted; store.set('rv_voted', JSON.stringify(st.voted)); }
+      else if (S.voted) { S.voted = null; store.set('rv_voted', 'null'); }
+    } catch (e) {
+      $('#count').textContent = 'Không tải được dữ liệu.';
+      track.innerHTML = `<div class="empty">Không kết nối được máy chủ. Kiểm tra mạng rồi tải lại trang.</div>`;
+      return;
+    }
+    renderCards(); renderBanner();
+  })();
+}
+
+function createGesture({ isPhone, canStart, onSwipe, onHold, onConfirm }) {
+  const noop = { start() {}, stop() {}, pause() {}, resume() {}, resetHold() {} };
+  if (!isPhone) return noop;
+  const btn = $('#cam-btn'), canvas = $('#cam-canvas'), title = $('#dock-title'), sub = $('#dock-sub');
+  const ctx = canvas.getContext('2d');
+  const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, autoplay: true });
+  video.setAttribute('playsinline', '');
+  let landmarker = null, stream = null, running = false, paused = false, raf = 0, lastT = -1;
+  let holdStart = 0, okLostAt = 0, hist = [], cooldown = 0, lastMsg = '';
+
+  const say = (t, s) => { const m = t + '|' + s; if (m !== lastMsg) { lastMsg = m; title.textContent = t; sub.textContent = s; } };
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  function classify(lm) {
+    const size = d(lm[0], lm[9]);
+    const ext = (tip, pip) => d(lm[0], lm[tip]) > d(lm[0], lm[pip]) * 1.15;
+    const mid = ext(12, 10), ring = ext(16, 14), pinky = ext(20, 18), index = ext(8, 6);
+    const pinch = d(lm[4], lm[8]) / size;
+    if (pinch < 0.38 && mid && ring && pinky) return 'ok';
+    if (index && mid && ring && pinky && pinch > 0.5) return 'palm';
+    return 'other';
+  }
+
+  function resetHold() { holdStart = 0; okLostAt = 0; onHold(0); }
+
+  function draw(lm) {
+    const w = canvas.width, h = canvas.height;
+    ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, w, h);
+    ctx.restore();
+    if (!lm) return;
+    ctx.fillStyle = '#2e5bff';
+    for (const p of lm) { ctx.beginPath(); ctx.arc((1 - p.x) * w, p.y * h, 2.2, 0, 7); ctx.fill(); }
+  }
+
+  function loop() {
+    if (!running) return;
+    raf = requestAnimationFrame(loop);
+    if (paused || video.readyState < 2 || video.currentTime === lastT) return;
+    lastT = video.currentTime;
+    const now = performance.now();
+    const res = landmarker.detectForVideo(video, now);
+    const lm = res.landmarks && res.landmarks[0];
+    draw(lm);
+    if (!lm) { hist = []; if (holdStart && now - okLostAt > 400) resetHold(); if (!holdStart) say('Đưa bàn tay vào trước camera', 'Vuốt trái/phải để đổi dự án, giữ OK 3 giây để chọn.'); return; }
+    const g = classify(lm);
+    if (g === 'ok') {
+      hist = [];
+      okLostAt = now;
+      if (!holdStart) holdStart = now;
+      const pr = Math.min(1, (now - holdStart) / HOLD_MS);
+      onHold(pr);
+      say('Giữ yên ký hiệu OK…', `Còn ${Math.max(0, (HOLD_MS - (now - holdStart)) / 1000).toFixed(1)} giây để chốt.`);
+      if (pr >= 1) { resetHold(); onConfirm(); }
+      return;
+    }
+    if (holdStart) { if (now - okLostAt > 400) resetHold(); else return; }
+    if (g === 'palm') {
+      say('Đang thấy bàn tay', 'Vuốt nhanh sang trái/phải để đổi dự án.');
+      hist.push({ t: now, x: lm[0].x });
+      hist = hist.filter(p => now - p.t < 350);
+      if (now > cooldown && hist.length > 2) {
+        const dx = hist[hist.length - 1].x - hist[0].x; // ảnh camera trước chưa lật: tay sang trái người dùng → x tăng
+        if (Math.abs(dx) > 0.16) { onSwipe(dx > 0 ? 1 : -1); cooldown = now + 700; hist = []; }
+      }
+    } else {
+      hist = [];
+      say('Giơ ký hiệu OK để chọn', 'Ngón cái chạm ngón trỏ, ba ngón còn lại duỗi thẳng.');
+    }
+  }
+
+  async function start() {
+    if (running || !canStart()) return;
+    btn.disabled = true; say('Đang khởi động camera…', 'Lần đầu có thể mất vài giây.');
+    try {
+      if (!landmarker) {
+        const { FilesetResolver, HandLandmarker } = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`);
+        const files = await FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
+        const opts = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d },
+          runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.5 });
+        try { landmarker = await HandLandmarker.createFromOptions(files, opts('GPU')); }
+        catch { landmarker = await HandLandmarker.createFromOptions(files, opts('CPU')); }
+      }
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      video.srcObject = stream;
+      await video.play();
+      canvas.height = 96; canvas.width = Math.round(96 * (video.videoWidth / video.videoHeight || 0.75));
+      canvas.hidden = false;
+      running = true; paused = false; lastT = -1; hist = []; resetHold();
+      btn.textContent = 'Tắt'; btn.className = 'btn btn-ghost'; btn.disabled = false;
+      loop();
+    } catch (e) {
+      stop();
+      say('Không mở được camera', 'Hãy cho phép camera trong trình duyệt, hoặc chạm vào dự án để bình chọn.');
+    }
+  }
+  function stop() {
+    running = false; cancelAnimationFrame(raf); resetHold();
+    stream?.getTracks().forEach(t => t.stop()); stream = null;
+    canvas.hidden = true; btn.disabled = false; btn.textContent = 'Bật camera'; btn.className = 'btn btn-primary';
+    say('Bình chọn bằng cử chỉ tay', 'Bấm để bật camera và chọn lại bằng cử chỉ.');
+  }
+  btn.addEventListener('click', () => running ? stop() : start());
+  document.addEventListener('visibilitychange', () => { if (document.hidden && running) stop(); });
+  return { start, stop, resetHold, pause() { paused = true; resetHold(); }, resume() { paused = false; } };
+}
+
+/* ============================== QUẢN TRỊ ============================== */
+function initAdmin() {
+  let pw = sstore.get('rv_pw');
+  const A = { tab: 'results', projects: [], votes: [], sheetUrl: '', editing: null, timer: 0, updated: '' };
+  const guestUrl = location.href.split('#')[0];
+
+  function loginView(msg) {
+    app.innerHTML = `<div class="login"><div class="brand" style="margin-bottom:32px"><span class="brand-mark" style="color:#fff">${icon('robot', 18)}</span>Gian hàng Robot</div>
+      <h1>Quản trị bình chọn</h1><p>Nhập mật khẩu đã đặt trong Code.gs.</p>
+      <form id="login"><div class="field"><label for="pw">Mật khẩu</label><input class="input" id="pw" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary" style="width:100%">Đăng nhập</button><p class="err" id="lerr" role="alert" ${msg ? '' : 'hidden'}>${esc(msg || '')}</p></form></div>`;
+    $('#pw').focus();
+    $('#login').addEventListener('submit', async e => {
+      e.preventDefault();
+      const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Đang kiểm tra…';
+      try { await apiPost({ action: 'admin_login', password: $('#pw').value }); pw = $('#pw').value; sstore.set('rv_pw', pw); shell(); }
+      catch (ex) { loginView(ex.message === 'Failed to fetch' ? 'Không kết nối được máy chủ.' : ex.message); }
+    });
+  }
+
+  function shell() {
+    app.innerHTML = `
+      <header class="top admin-top"><div class="wrap">
+        <div class="brand"><span class="brand-mark" style="color:#fff">${icon('robot', 18)}</span>Quản trị bình chọn</div>
+        <nav class="tabs" role="tablist">
+          ${[['results','Kết quả'],['projects','Dự án'],['qr','Mã QR']].map(([k,l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${A.tab===k}">${l}</button>`).join('')}
+        </nav>
+        <button class="btn btn-ghost btn-sm" id="logout">Đăng xuất</button>
+      </div></header>
+      <main class="admin-main"><div class="wrap" id="view"></div></main>`;
+    app.querySelectorAll('.tab').forEach(t => t.onclick = () => { A.tab = t.dataset.tab; app.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t)); render(); });
+    $('#logout').onclick = () => { sstore.set('rv_pw', null); clearInterval(A.timer); loginView(); };
+    clearInterval(A.timer);
+    A.timer = setInterval(() => { if (A.tab === 'results' && !document.hidden) refresh(); }, 5000);
+    render(); refresh();
+  }
+
+  async function refresh() {
+    try {
+      const r = await apiPost({ action: 'admin_results', password: pw });
+      A.projects = r.projects; A.votes = r.votes; A.sheetUrl = r.sheetUrl;
+      A.updated = new Date().toLocaleTimeString('vi-VN');
+      if (A.tab === 'results') renderResults(); else if (A.tab === 'projects' && !A.busy) renderList();
+    } catch (ex) {
+      if (/mật khẩu/i.test(ex.message)) { clearInterval(A.timer); sstore.set('rv_pw', null); loginView(ex.message); }
+    }
+  }
+
+  function render() {
+    if (A.tab === 'results') renderResults();
+    if (A.tab === 'projects') renderProjects();
+    if (A.tab === 'qr') renderQR();
+  }
+
+  function renderResults() {
+    const view = $('#view'); if (!view) return;
+    const total = A.votes.length;
+    const counts = Object.fromEntries(A.projects.map(p => [p.id, 0]));
+    A.votes.forEach(v => { if (v.projectId in counts) counts[v.projectId]++; });
+    const ranked = [...A.projects].sort((a, b) => counts[b.id] - counts[a.id] || a.code.localeCompare(b.code, 'vi', { numeric: true }));
+    const max = Math.max(1, ...Object.values(counts));
+    view.innerHTML = `
+      <div class="stat-row">
+        <div><div class="stat-num">${total}</div><div class="stat-lbl">phiếu bình chọn</div></div>
+        <div class="stat-meta"><span class="live"><i></i>Tự cập nhật mỗi 5 giây${A.updated ? ` · ${A.updated}` : ''}</span>
+          ${A.sheetUrl ? `<a href="${esc(A.sheetUrl)}" target="_blank" rel="noopener">Mở Google Sheet</a>` : ''}</div>
+      </div>
+      ${ranked.length ? `<div class="rank">${ranked.map((p, i) => `
+        <div class="rank-row"><span class="n">${i + 1}</span><span class="code">${esc(p.code)}</span><span class="nm" title="${esc(p.name)}">${esc(p.name)}</span>
+          <div class="bar"><i style="width:${(counts[p.id] / max) * 100}%"></i></div>
+          <span class="c">${counts[p.id]}</span><span class="pc">${total ? Math.round(counts[p.id] / total * 100) : 0}%</span></div>`).join('')}</div>`
+        : `<p class="empty">Chưa có dự án. Thêm dự án ở thẻ "Dự án".</p>`}
+      <h2 class="sec-title">Phiếu bầu <small>mới nhất ở trên</small></h2>
+      ${total ? `<div class="tbl-wrap"><table><thead><tr><th>Thời gian</th><th>Người bình chọn</th><th>Dự án</th><th>Đánh giá</th><th>Cảm nghĩ</th><th>Đề xuất</th></tr></thead><tbody>
+        ${A.votes.map(v => `<tr><td class="t">${esc(v.time)}</td><td>${v.name ? esc(v.name) : '<span class="note">Ẩn danh</span>'}</td>
+          <td class="pj"><span class="code">${esc(v.code)}</span> ${esc(v.projectName)}</td><td>${v.rating ? `${esc(v.rating)}/5` : '—'}</td>
+          <td class="txt">${esc(v.feeling) || '—'}</td><td class="txt">${esc(v.suggestion) || '—'}</td></tr>`).join('')}
+      </tbody></table></div>` : `<p class="note">Chưa có phiếu nào.</p>`}`;
+  }
+
+  function renderProjects() {
+    const p = A.editing || { code: '', name: '', desc: '', video: '' };
+    $('#view').innerHTML = `<div class="proj-grid">
+      <form class="panel" id="pform" novalidate>
+        <h2>${A.editing ? `Sửa dự án ${esc(p.code)}` : 'Thêm dự án'}</h2>
+        <div class="field"><label for="p-code">Mã số dự án</label><input class="input" id="p-code" maxlength="20" required value="${esc(p.code)}" placeholder="VD: R01"></div>
+        <div class="field"><label for="p-name">Tên dự án</label><input class="input" id="p-name" maxlength="120" required value="${esc(p.name)}"></div>
+        <div class="field"><label for="p-desc">Mô tả ngắn <span class="opt">(không bắt buộc)</span></label><textarea class="input" id="p-desc" maxlength="2000" rows="3">${esc(p.desc)}</textarea></div>
+        <div class="field"><span class="lbl">Ảnh dự án</span>
+          <div class="file-row"><label class="btn btn-ghost btn-sm" for="p-img">Chọn ảnh</label><input type="file" id="p-img" accept="image/*"><span class="file-name" id="img-name">${p.image ? 'Đang dùng ảnh hiện tại' : 'Chưa có ảnh'}</span></div>
+          ${p.image ? `<img class="thumb-prev" id="img-prev" src="${esc(p.image)}" alt="" referrerpolicy="no-referrer">` : `<img class="thumb-prev" id="img-prev" alt="" hidden>`}
+        </div>
+        <div class="field"><label for="p-vurl">Video: dán link YouTube hoặc Google Drive</label>
+          <input class="input" id="p-vurl" type="url" inputmode="url" value="${esc(p.video)}" placeholder="https://youtu.be/…">
+          <p class="or">hoặc tải tệp video lên Drive (tối đa 25 MB)</p>
+          <div class="file-row"><label class="btn btn-ghost btn-sm" for="p-vid">Chọn video</label><input type="file" id="p-vid" accept="video/*"><span class="file-name" id="vid-name">Chưa chọn tệp</span></div>
+        </div>
+        <div class="dlg-actions"><button class="btn btn-primary" id="p-save">${A.editing ? 'Lưu thay đổi' : 'Thêm dự án'}</button>
+          ${A.editing ? `<button type="button" class="btn btn-ghost" id="p-cancel">Huỷ sửa</button>` : ''}</div>
+        <p class="err" id="p-err" role="alert" hidden></p>
+      </form>
+      <div><h2 class="sec-title" style="margin-top:0">Danh sách dự án <small id="pcount"></small></h2><div class="plist" id="plist"></div></div>
+    </div>`;
+    renderList();
+    $('#p-img').onchange = e => { const f = e.target.files[0]; if (!f) return; $('#img-name').textContent = f.name; const im = $('#img-prev'); im.src = URL.createObjectURL(f); im.hidden = false; };
+    $('#p-vid').onchange = e => { const f = e.target.files[0]; $('#vid-name').textContent = f ? `${f.name} · ${(f.size / 1048576).toFixed(1)} MB` : 'Chưa chọn tệp'; };
+    $('#p-cancel')?.addEventListener('click', () => { A.editing = null; renderProjects(); });
+    $('#pform').addEventListener('submit', saveProject);
+  }
+
+  function renderList() {
+    const list = $('#plist'); if (!list) return;
+    $('#pcount').textContent = `${A.projects.length} dự án`;
+    list.innerHTML = A.projects.length ? A.projects.map(p => `
+      <div class="prow">${p.image ? `<img src="${esc(p.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="ph-s"></span>`}
+        <div><div class="nm"><span class="code">${esc(p.code)}</span> ${esc(p.name)}</div><div class="sub">${p.video ? 'Có video' : 'Chưa có video'}${p.image ? '' : ' · Chưa có ảnh'}</div></div>
+        <div class="acts"><button class="btn btn-ghost btn-sm" data-edit="${esc(p.id)}">Sửa</button><button class="btn btn-ghost btn-sm btn-danger" data-del="${esc(p.id)}">Xoá</button></div>
+      </div>`).join('') : `<p class="note" style="padding:16px 0">Chưa có dự án nào.</p>`;
+    list.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { A.editing = A.projects.find(p => p.id === b.dataset.edit); renderProjects(); scrollTo({ top: 0, behavior: 'smooth' }); });
+    list.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Bấm lần nữa để xoá'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Xoá'; } }, 3000); return; }
+      b.disabled = true; b.textContent = 'Đang xoá…';
+      try { const r = await apiPost({ action: 'admin_delete', password: pw, id: b.dataset.del }); A.projects = r.projects; if (A.editing?.id === b.dataset.del) A.editing = null; renderProjects(); }
+      catch (ex) { b.disabled = false; b.textContent = 'Xoá'; alert(ex.message); }
+    });
+  }
+
+  async function saveProject(e) {
+    e.preventDefault();
+    const err = $('#p-err'), btn = $('#p-save');
+    const code = $('#p-code').value.trim(), name = $('#p-name').value.trim();
+    err.hidden = true;
+    if (!code || !name) { err.textContent = 'Cần nhập mã số và tên dự án.'; err.hidden = false; return; }
+    const imgFile = $('#p-img').files[0], vidFile = $('#p-vid').files[0];
+    if (vidFile && vidFile.size > 25 * 1048576) { err.textContent = 'Video lớn hơn 25 MB. Hãy tải lên YouTube hoặc Google Drive rồi dán link.'; err.hidden = false; return; }
+    btn.disabled = true; A.busy = true;
+    try {
+      const body = { action: 'admin_save', password: pw, project: { id: A.editing?.id || '', code, name, desc: $('#p-desc').value, videoUrl: vidFile ? '' : $('#p-vurl').value.trim() } };
+      if (imgFile) { btn.textContent = 'Đang xử lý ảnh…'; body.image = await compressImage(imgFile); }
+      if (vidFile) { btn.textContent = 'Đang đọc video…'; body.video = { data: await toBase64(vidFile), mime: vidFile.type || 'video/mp4', ext: (vidFile.name.split('.').pop() || 'mp4').toLowerCase() }; }
+      btn.textContent = imgFile || vidFile ? 'Đang tải lên…' : 'Đang lưu…';
+      const r = await apiPost(body);
+      A.projects = r.projects; A.editing = null; A.busy = false;
+      renderProjects();
+    } catch (ex) {
+      A.busy = false; btn.disabled = false; btn.textContent = A.editing ? 'Lưu thay đổi' : 'Thêm dự án';
+      err.textContent = ex.message === 'Failed to fetch' ? 'Không kết nối được máy chủ (tệp có thể quá lớn).' : ex.message; err.hidden = false;
+    }
+  }
+
+  function renderQR() {
+    $('#view').innerHTML = `<div class="qr-box" id="qr-print">
+      <div class="qr" id="qr"></div>
+      <div><h2>Quét để bình chọn robot bạn thích nhất</h2><p class="qr-url">${esc(guestUrl)}</p>
+        <div class="dlg-actions"><button class="btn btn-primary" id="qr-print-btn">In mã QR</button><button class="btn btn-ghost" id="qr-copy">Sao chép link</button></div></div></div>`;
+    const draw = () => { const q = qrcode(0, 'M'); q.addData(guestUrl); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); };
+    if (window.qrcode) draw();
+    else { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = draw; document.head.appendChild(s); }
+    $('#qr-print-btn').onclick = () => print();
+    $('#qr-copy').onclick = async e => { try { await navigator.clipboard.writeText(guestUrl); e.target.textContent = 'Đã sao chép'; } catch { e.target.textContent = 'Không sao chép được'; } };
+  }
+
+  pw ? shell() : loginView();
+}
+
+function toBase64(file) {
+  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('Không đọc được tệp.')); r.readAsDataURL(file); });
+}
+async function compressImage(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  return { data: await toBase64(blob), mime: 'image/jpeg', ext: 'jpg' };
+}
+</script>
+</body>
+</html>
